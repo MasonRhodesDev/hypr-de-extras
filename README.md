@@ -32,6 +32,22 @@ Not in this repo:
   python3-pyxdg directly because that uwsm RPM omits it)
 - `matugen` → `heus-sueh/packages`
 
+## Nix
+
+`flake.nix` exposes `packages.<system>` and `overlays.default` for
+x86_64-linux and aarch64-linux, holding only the packages above that
+nixpkgs-unstable lacks or ships below a hypr-DE version floor. Today that
+set is empty, because nixpkgs-unstable ships every one of them at or above
+the floors. The `nixpkgs-coverage` check fails `nix flake check` when a
+package leaves nixpkgs on either system or drops below its floor, so a
+`flake.lock` bump that breaks hypr-DE turns CI red. A consumer takes this
+flake as an input, makes its nixpkgs follow ours, and applies the overlay:
+
+```nix
+inputs.hypr-de-extras.url = "github:MasonRhodesDev/hypr-de-extras";
+inputs.hypr-de-extras.inputs.nixpkgs.follows = "nixpkgs";
+```
+
 ## Release
 
 **overskride** (Fedora + Arch from one tag):
